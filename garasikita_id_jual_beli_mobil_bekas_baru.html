@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!--
+        CATATAN GITHUB PAGES:
+        Pastikan Anda mengunggah file gambar "GarasiKita.id Automotive Logo.png"
+        ke dalam folder repository GitHub yang sama dengan file index.html ini
+        agar logo tampil dengan sempurna.
+    -->
+    <title>GarasiKita.id - Jual Beli Mobil Bekas & Baru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#0A2A66',
+                            blue: '#0A2A66',
+                            accent: '#FFC107',
+                            orange: '#eab308'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Header & Navigasi -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Logo -->
+                <a href="#" onclick="resetFilters()" class="flex items-center gap-2.5 flex-shrink-0">
+                    <img src="GarasiKita.id Automotive Logo.png" alt="GarasiKita.id" class="h-9 sm:h-11 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <div class="hidden flex items-center gap-2 leading-tight">
+                        <div class="w-10 h-10 rounded-xl bg-brand-navy flex items-center justify-center text-brand-accent shadow-md">
+                            <i class="fa-solid fa-car-side text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="font-extrabold text-lg text-brand-navy tracking-tight">GarasiKita<span class="text-brand-accent">.id</span></span>
+                            <span class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Marketplace Mobil</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Quick Search Bar -->
+                <div class="flex-1 max-w-xl">
+                    <div class="relative">
+                        <input type="text" id="quick-search" oninput="applyFilters()" placeholder="Cari merk, model, atau lokasi (cth: Innova, Jakarta)..." 
+                            class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent focus:border-brand-blue focus:bg-white rounded-xl text-sm transition outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+                    <!-- User Menu / Auth Button -->
+                    <div id="auth-area">
+                        <button onclick="openAuthModal()" class="px-3.5 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-100 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-regular fa-circle-user text-lg text-brand-blue"></i>
+                            <span class="hidden md:inline">Masuk / Daftar</span>
+                        </button>
+                    </div>
+
+                    <!-- Button Iklan Saya (Hidden if not logged in as seller) -->
+                    <button id="btn-my-ads" onclick="openMyAdsModal()" class="hidden px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 rounded-xl transition items-center gap-1.5 relative">
+                        <i class="fa-solid fa-rectangle-list text-brand-blue"></i>
+                        <span class="hidden lg:inline">Iklan Saya</span>
+                        <span id="my-ads-badge" class="hidden absolute -top-1 -right-1 bg-brand-orange text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                    </button>
+
+                    <!-- CTA Pasang Iklan -->
+                    <button onclick="handlePostAdClick()" class="px-4 py-2 bg-brand-accent hover:bg-yellow-500 text-brand-navy text-sm font-extrabold rounded-xl shadow-md shadow-yellow-500/20 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="hidden sm:inline">Pasang Iklan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-br from-brand-navy via-[#0D3885] to-blue-950 text-white py-10 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-brand-accent mb-3">
+                    <i class="fa-solid fa-shield-halved"></i> Platform Jual Beli Terpercaya Pedagang & Dealer
+                </span>
+                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-2">
+                    Temukan Mobil Impian atau Jual Mobil Lebih Cepat di GarasiKita<span class="text-brand-accent">.id</span>
+                </h1>
+                <p class="text-blue-100 text-sm sm:text-base">
+                    Ribuan pilihan mobil bekas & baru berkualitas dengan galeri hingga 8 foto detail. Dapatkan posisi teratas dengan paket Boost & Top Highlight.
+                </p>
+            </div>
+            <div class="hidden lg:flex items-center gap-4 bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/15">
+                <div class="text-center px-4 border-r border-white/20">
+                    <div class="text-2xl font-extrabold text-amber-400" id="stat-total-cars">0</div>
+                    <div class="text-xs text-blue-100">Unit Tersedia</div>
+                </div>
+                <div class="text-center px-4 border-r border-white/20">
+                    <div class="text-2xl font-extrabold text-amber-400">8 Foto</div>
+                    <div class="text-xs text-blue-100">Per Iklan</div>
+                </div>
+                <div class="text-center px-4">
+                    <div class="text-2xl font-extrabold text-amber-400">Top</div>
+                    <div class="text-xs text-blue-100">Prioritas Dealer</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex flex-col lg:flex-row gap-6">
+
+            <!-- Sidebar Filter -->
+            <aside class="w-full lg:w-72 flex-shrink-0">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm lg:sticky lg:top-24">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-brand-blue"></i> Filter Pencarian
+                        </h2>
+                        <button onclick="resetFilters()" class="text-xs font-semibold text-brand-orange hover:underline">Reset</button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Merk -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Merk Mobil</label>
+                            <select id="filter-brand" onchange="applyFilters()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-blue">
+                                <option value="">Semua Merk</option>
+                                <option value="Toyota">Toyota</option>
+                                <option value="Honda">Honda</option>
+                                <option value="Mitsubishi">Mitsubishi</option>
+                                <option value="Suzuki">Suzuki</option>
+                                <option value="Daihatsu">Daihatsu</option>
+                                <option value="Hyundai">Hyundai</option>
+                                <option value="Wuling">Wuling</option>
+                            </select>
+                        </div>
+
+                        <!-- Tipe Penjual -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tipe Penjual</label>
+                            <select id="filter-seller" onchange="applyFilters()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-blue">
+                                <option value="">Semua Penjual</option>
+                                <option value="dealer">Dealer Resmi / Showroom</option>
+                                <option value="pedagang">Pedagang Mobil Bekas</option>
+                            </select>
+                        </div>
+
+                        <!-- Transmisi -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Transmisi</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setTransmissionFilter('')" data-trans="" class="trans-btn py-2 text-xs font-semibold rounded-lg border border-brand-blue bg-blue-50 text-brand-blue transition">Semua</button>
+                                <button type="button" onclick="setTransmissionFilter('AT')" data-trans="AT" class="trans-btn py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">Automatic</button>
+                                <button type="button" onclick="setTransmissionFilter('MT')" data-trans="MT" class="trans-btn py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition">Manual</button>
+                            </div>
+                        </div>
+
+                        <!-- Tahun (Min - Max) -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tahun Kendaraan</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="filter-year-min" oninput="applyFilters()" placeholder="Min (2015)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-blue">
+                                <input type="number" id="filter-year-max" oninput="applyFilters()" placeholder="Max (2026)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-blue">
+                            </div>
+                        </div>
+
+                        <!-- Rentang Harga -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Harga Maksimal (Rp)</label>
+                            <select id="filter-price-max" onchange="applyFilters()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-blue">
+                                <option value="">Semua Harga</option>
+                                <option value="150000000">Di bawah Rp 150 Juta</option>
+                                <option value="250000000">Di bawah Rp 250 Juta</option>
+                                <option value="400000000">Di bawah Rp 400 Juta</option>
+                                <option value="600000000">Di bawah Rp 600 Juta</option>
+                                <option value="1000000000">Di bawah Rp 1 Miliar</option>
+                            </select>
+                        </div>
+
+                        <!-- Lokasi -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Lokasi</label>
+                            <select id="filter-location" onchange="applyFilters()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-brand-blue">
+                                <option value="">Semua Kota</option>
+                                <option value="Jakarta">Jakarta</option>
+                                <option value="Tangerang">Tangerang</option>
+                                <option value="Bekasi">Bekasi</option>
+                                <option value="Bandung">Bandung</option>
+                                <option value="Surabaya">Surabaya</option>
+                                <option value="Medan">Medan</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Daftar Mobil -->
+            <section class="flex-1">
+                <!-- Info bar -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 bg-white px-4 py-3 rounded-2xl border border-slate-200">
+                    <p class="text-sm text-slate-600">
+                        Menampilkan <strong id="result-count" class="text-slate-900">0</strong> mobil tersedia
+                    </p>
+                    <div class="flex items-center gap-2 text-xs text-slate-500">
+                        <i class="fa-solid fa-arrow-down-wide-short text-brand-blue"></i>
+                        <span>Diurutkan: <strong>Prioritas Top Dealer & Sorotan</strong> lalu Terbaru</span>
+                    </div>
+                </div>
+
+                <!-- Grid Mobil -->
+                <div id="cars-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                        <i class="fa-solid fa-car-burst text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg mb-1">Mobil tidak ditemukan</h3>
+                    <p class="text-slate-500 text-sm mb-4">Coba ubah filter pencarian atau kata kunci Anda.</p>
+                    <button onclick="resetFilters()" class="px-5 py-2.5 bg-brand-blue text-white text-sm font-semibold rounded-xl hover:bg-blue-900 transition">Reset Semua Filter</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-navy text-slate-300 py-8 mt-12 border-t border-blue-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div class="flex items-center gap-3">
+                <div class="bg-white px-3 py-1.5 rounded-xl">
+                    <img src="GarasiKita.id Automotive Logo.png" alt="GarasiKita.id" class="h-7 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <span class="hidden font-extrabold text-brand-navy">GarasiKita<span class="text-brand-accent">.id</span></span>
+                </div>
+            </div>
+            <p class="text-xs text-center sm:text-right">GarasiKita.id &copy; 2027. Prototipe Statis Siap Deploy ke GitHub Pages. Data disimpan lokal di browser (localStorage).</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: AUTENTIKASI (MASUK / DAFTAR ROLE) -->
+    <!-- ========================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                <h3 class="font-bold text-lg text-slate-900" id="auth-title">Daftar / Masuk Akun</h3>
+                <button onclick="closeModal('auth-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Lengkap / Nama Showroom</label>
+                    <input type="text" id="auth-name" required placeholder="cth: Budi Santoso / Mitra Motor" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email</label>
+                    <input type="email" id="auth-email" required placeholder="nama@email.com" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-2">Daftar Sebagai:</label>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        <label class="flex items-start gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-brand-blue has-[:checked]:bg-blue-50">
+                            <input type="radio" name="auth-role" value="customer" checked class="mt-1 accent-brand-blue">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800">Pencari / Customer</div>
+                                <div class="text-xs text-slate-500">Hanya mencari dan menghubungi penjual mobil.</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-brand-blue has-[:checked]:bg-blue-50">
+                            <input type="radio" name="auth-role" value="pedagang" class="mt-1 accent-brand-blue">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800">Pedagang Mobil Bekas</div>
+                                <div class="text-xs text-slate-500">Bisa pasang iklan & pilih skema Sorotan Pedagang.</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-brand-blue has-[:checked]:bg-blue-50">
+                            <input type="radio" name="auth-role" value="dealer" class="mt-1 accent-brand-blue">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800">Dealer / Showroom</div>
+                                <div class="text-xs text-slate-500">Bisa pasang iklan & akses paket Top Dealer Spotlight.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 bg-brand-blue hover:bg-blue-900 text-white font-bold rounded-xl text-sm transition shadow-md">
+                    Lanjutkan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: DETAIL MOBIL (GALERI 8 FOTO)      -->
+    <!-- ========================================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="detail-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide flex-shrink-0"></span>
+                    <h3 id="detail-title" class="font-bold text-base sm:text-lg text-slate-900 truncate">Detail Mobil</h3>
+                </div>
+                <button onclick="closeModal('detail-modal')" class="text-slate-400 hover:text-slate-700 w-9 h-9 rounded-full flex items-center justify-center hover:bg-slate-100 flex-shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Gallery Left (7 cols) -->
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="relative aspect-[16/10] bg-slate-900 rounded-2xl overflow-hidden group">
+                        <img id="detail-main-img" src="" alt="Foto Mobil" class="w-full h-full object-cover">
+                        <!-- Prev / Next Buttons -->
+                        <button onclick="changeDetailPhoto(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button onclick="changeDetailPhoto(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <div class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/60 text-white text-xs font-semibold">
+                            Foto <span id="detail-photo-counter">1 / 8</span>
+                        </div>
+                    </div>
+
+                    <!-- Thumbnails (Max 8) -->
+                    <div id="detail-thumbnails" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Specs Right (5 cols) -->
+                <div class="lg:col-span-5 flex flex-col justify-between space-y-5">
+                    <div>
+                        <div class="text-2xl sm:text-3xl font-extrabold text-brand-orange mb-1" id="detail-price">Rp 0</div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 mb-4">
+                            <i class="fa-solid fa-location-dot text-brand-blue"></i>
+                            <span id="detail-location">-</span>
+                            <span>•</span>
+                            <span id="detail-year-top">-</span>
+                        </div>
+
+                        <!-- Spec Grid -->
+                        <div class="grid grid-cols-2 gap-2.5 mb-5">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <div class="text-[11px] text-slate-500">Merk & Model</div>
+                                <div class="text-sm font-bold text-slate-800" id="detail-brand-model">-</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <div class="text-[11px] text-slate-500">Kilometer</div>
+                                <div class="text-sm font-bold text-slate-800" id="detail-km">-</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <div class="text-[11px] text-slate-500">Transmisi</div>
+                                <div class="text-sm font-bold text-slate-800" id="detail-trans">-</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <div class="text-[11px] text-slate-500">Bahan Bakar</div>
+                                <div class="text-sm font-bold text-slate-800" id="detail-fuel">-</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 col-span-2">
+                                <div class="text-[11px] text-slate-500">Warna</div>
+                                <div class="text-sm font-bold text-slate-800" id="detail-color">-</div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-5">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Deskripsi Penjual</h4>
+                            <p id="detail-desc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line bg-slate-50 p-3.5 rounded-xl border border-slate-100"></p>
+                        </div>
+                    </div>
+
+                    <!-- Seller Box & WA Button -->
+                    <div class="border-t border-slate-100 pt-4 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center font-bold text-lg">
+                                <i class="fa-solid fa-store"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm text-slate-900" id="detail-seller-name">-</div>
+                                <div class="text-xs font-semibold text-brand-blue uppercase" id="detail-seller-role">-</div>
+                            </div>
+                        </div>
+                        <a id="detail-wa-link" href="#" target="_blank" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20">
+                            <i class="fa-brands fa-whatsapp text-lg"></i> Hubungi via WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: FORM PASANG IKLAN (MAX 8 FOTO)    -->
+    <!-- ========================================== -->
+    <div id="post-ad-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0 bg-brand-navy text-white">
+                <div>
+                    <h3 class="font-bold text-lg">Pasang Iklan Mobil</h3>
+                    <p class="text-xs text-slate-300">Unggah hingga 8 foto detail & pilih paket promosi agar tampil paling atas.</p>
+                </div>
+                <button onclick="closeModal('post-ad-modal')" class="text-slate-300 hover:text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="post-ad-form" onsubmit="handleGoToPayment(event)" class="overflow-y-auto p-6 space-y-6">
+                <!-- Info Utama -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Judul Iklan *</label>
+                        <input type="text" id="ad-title" required placeholder="cth: Toyota Avanza 1.5 G CVT 2022 Tangan Pertama" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Merk *</label>
+                        <select id="ad-brand" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none bg-white">
+                            <option value="Toyota">Toyota</option>
+                            <option value="Honda">Honda</option>
+                            <option value="Mitsubishi">Mitsubishi</option>
+                            <option value="Suzuki">Suzuki</option>
+                            <option value="Daihatsu">Daihatsu</option>
+                            <option value="Hyundai">Hyundai</option>
+                            <option value="Wuling">Wuling</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Model / Tipe *</label>
+                        <input type="text" id="ad-model" required placeholder="cth: Innova Zenix Q HV" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tahun *</label>
+                        <input type="number" id="ad-year" required min="1990" max="2027" value="2022" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Harga (Rp) *</label>
+                        <input type="number" id="ad-price" required placeholder="cth: 235000000" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kilometer *</label>
+                        <input type="number" id="ad-km" required placeholder="cth: 25000" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Transmisi *</label>
+                        <select id="ad-trans" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none bg-white">
+                            <option value="AT">Automatic (AT/CVT)</option>
+                            <option value="MT">Manual (MT)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bahan Bakar *</label>
+                        <select id="ad-fuel" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none bg-white">
+                            <option value="Bensin">Bensin</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Listrik">Listrik (EV)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Warna *</label>
+                        <input type="text" id="ad-color" required placeholder="cth: Hitam Metalik" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kota / Lokasi *</label>
+                        <select id="ad-location" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none bg-white">
+                            <option value="Jakarta">Jakarta</option>
+                            <option value="Tangerang">Tangerang</option>
+                            <option value="Bekasi">Bekasi</option>
+                            <option value="Bandung">Bandung</option>
+                            <option value="Surabaya">Surabaya</option>
+                            <option value="Medan">Medan</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Lengkap *</label>
+                        <textarea id="ad-desc" rows="3" required placeholder="Jelaskan kondisi mesin, pajak, riwayat servis, kelengkapan surat (STNK/BPKB)..." class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-brand-blue outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Upload Maksimal 8 Foto -->
+                <div class="border-t border-slate-100 pt-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800">Foto Mobil (Maksimal 8 Foto)</label>
+                            <p class="text-xs text-slate-500">Foto pertama akan dijadikan foto sampul utama.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="simulatePhotos()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Simulasi 8 Foto
+                            </button>
+                            <label class="px-3 py-1.5 bg-brand-blue hover:bg-blue-900 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+                                <i class="fa-solid fa-upload mr-1"></i> Pilih Foto
+                                <input type="file" id="ad-photos-input" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Preview Grid 8 Slot -->
+                    <div id="photo-preview-grid" class="grid grid-cols-4 gap-3">
+                        <!-- Rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- Pilihan Skema / Paket Iklan -->
+                <div class="border-t border-slate-100 pt-5">
+                    <label class="block text-sm font-bold text-slate-800 mb-1">Pilih Paket Penayangan Iklan</label>
+                    <p class="text-xs text-slate-500 mb-3">Skema prioritas akan diverifikasi oleh Admin agar tampil di urutan paling atas.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-brand-blue has-[:checked]:bg-blue-50/60">
+                            <input type="radio" name="ad-package" value="regular" checked class="accent-brand-blue mb-2">
+                            <div class="font-bold text-sm text-slate-900">Reguler</div>
+                            <div class="text-lg font-extrabold text-brand-blue my-1">Rp 50.000</div>
+                            <p class="text-xs text-slate-500">Posisi standar di hasil pencarian. Aktif 30 hari.</p>
+                        </label>
+                        <label class="p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/60">
+                            <input type="radio" name="ad-package" value="boost" class="accent-amber-500 mb-2">
+                            <div class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                                Sorotan <span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">POPULER</span>
+                            </div>
+                            <div class="text-lg font-extrabold text-amber-600 my-1">Rp 150.000</div>
+                            <p class="text-xs text-slate-500">Tampil lebih atas & label <strong>Sorotan Pedagang</strong>.</p>
+                        </label>
+                        <label class="p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-brand-orange has-[:checked]:bg-orange-50/60">
+                            <input type="radio" name="ad-package" value="top" class="accent-brand-orange mb-2">
+                            <div class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                                Top Priority <span class="text-[10px] bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded font-bold">TERATAS</span>
+                            </div>
+                            <div class="text-lg font-extrabold text-brand-orange my-1">Rp 350.000</div>
+                            <p class="text-xs text-slate-500">Posisi <strong>Paling Atas</strong> & label <strong>Top Dealer</strong>.</p>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('post-ad-modal')" class="px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 bg-brand-orange hover:bg-orange-700 text-white text-sm font-bold rounded-xl shadow-md transition">
+                        Lanjut ke Pembayaran <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: INFORMASI & KONFIRMASI PEMBAYARAN -->
+    <!-- ========================================== -->
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-credit-card text-brand-blue"></i> Informasi Pembayaran Iklan
+                </h3>
+                <button onclick="closeModal('payment-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto p-6 space-y-5">
+                <!-- Ringkasan Order -->
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
+                    <div class="text-xs text-blue-700 font-semibold mb-1">Ringkasan Iklan:</div>
+                    <div class="font-bold text-slate-900 text-sm mb-2" id="pay-ad-title">-</div>
+                    <div class="flex items-center justify-between text-sm pt-2 border-t border-blue-200/60">
+                        <span class="text-slate-600">Paket: <strong id="pay-package-name">-</strong></span>
+                        <span class="font-extrabold text-lg text-brand-blue" id="pay-amount">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Metode Transfer / QRIS -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Transfer ke Rekening Resmi</h4>
+                    <div class="p-3.5 border border-slate-200 rounded-xl flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-slate-500">Bank Central Asia (BCA)</div>
+                            <div class="font-mono font-extrabold text-slate-900 text-base tracking-wide">8820 1234 5678</div>
+                            <div class="text-xs text-slate-500">a/n PT GarasiKita Digital Indonesia</div>
+                        </div>
+                        <button type="button" onclick="copyText('882012345678')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-xs font-semibold rounded-lg text-slate-700">Salin</button>
+                    </div>
+
+                    <div class="p-4 border border-dashed border-slate-300 rounded-xl flex items-center gap-4 bg-slate-50">
+                        <img src="https://placehold.co/96x96/0A2A66/FFC107?text=QRIS" alt="QRIS GarasiKita.id" class="w-20 h-20 rounded-lg border border-slate-200">
+                        <div class="text-xs text-slate-600 space-y-1">
+                            <div class="font-bold text-slate-800">Scan QRIS (Semua E-Wallet & M-Banking)</div>
+                            <p>Silakan transfer sesuai nominal di atas, lalu unggah bukti transfer di bawah ini agar iklan segera diaktifkan Admin.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Bukti Transfer -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Upload Bukti Transfer (Opsional untuk Simulasi)</label>
+                    <input type="file" id="pay-proof-input" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-brand-blue hover:file:bg-blue-100 cursor-pointer border border-slate-200 rounded-xl p-1.5">
+                </div>
+
+                <button onclick="confirmPayment()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check-circle"></i> Konfirmasi Pembayaran
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 5: IKLAN SAYA (STATUS VERIFIKASI)    -->
+    <!-- ========================================== -->
+    <div id="my-ads-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900">Iklan Saya & Status Pembayaran</h3>
+                <button onclick="closeModal('my-ads-modal')" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="my-ads-list" class="p-6 overflow-y-auto space-y-3">
+                <!-- Rendered via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ==========================================
+        // 1. STATE & DATA DUMMY AWAL
+        // ==========================================
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        };
+
+        const createPlaceholderSet = (carName, colorHex = '1e3a8a') => {
+            const angles = ['Depan', 'Samping Kiri', 'Samping Kanan', 'Belakang', 'Dashboard', 'Jok Depan', 'Bagasi', 'Mesin'];
+            return angles.map((angle, i) => `https://placehold.co/800x500/${colorHex}/ffffff?text=${encodeURIComponent(carName + ' - ' + (i+1) + '. ' + angle)}`);
+        };
+
+        const initialCars = [
+            {
+                id: 'car-1',
+                title: 'Toyota Innova Zenix 2.0 Q HV Modellista 2023',
+                brand: 'Toyota',
+                model: 'Innova Zenix',
+                year: 2023,
+                price: 565000000,
+                km: 14500,
+                trans: 'AT',
+                fuel: 'Hybrid',
+                color: 'Hitam Metalik',
+                location: 'Jakarta',
+                sellerName: 'Garuda Auto Gallery',
+                sellerRole: 'dealer',
+                package: 'top',
+                priority: 2, // Top Dealer
+                status: 'active',
+                phone: '6281234567890',
+                desc: 'Kondisi seperti baru, servis rutin Auto2000, bebas tabrak & banjir. TSS 3.0 lengkap, Captain Seat Ottoman, Panoramic Sunroof. Siap pakai luar kota!',
+                photos: createPlaceholderSet('Innova Zenix 2023', '0f172a')
+            },
+            {
+                id: 'car-2',
+                title: 'Honda HR-V 1.5 SE CVT 2022 Panoramic Roof',
+                brand: 'Honda',
+                model: 'HR-V SE',
+                year: 2022,
+                price: 368000000,
+                km: 22000,
+                trans: 'AT',
+                fuel: 'Bensin',
+                color: 'Putih Mutiara',
+                location: 'Tangerang',
+                sellerName: 'Showroom Jaya Motor',
+                sellerRole: 'dealer',
+                package: 'top',
+                priority: 2,
+                status: 'active',
+                phone: '6281298765432',
+                desc: 'Tangan pertama dari baru, pajak panjang bulan 10. Honda Sensing aktif, ban masih tebal 90%, buku servis dan kunci cadangan lengkap.',
+                photos: createPlaceholderSet('Honda HR-V 2022', '1e3a8a')
+            },
+            {
+                id: 'car-3',
+                title: 'Mitsubishi Xpander Ultimate CVT 2022 Mulus',
+                brand: 'Mitsubishi',
+                model: 'Xpander Ultimate',
+                year: 2022,
+                price: 258000000,
+                km: 31000,
+                trans: 'AT',
+                fuel: 'Bensin',
+                color: 'Abu-Abu Metalik',
+                location: 'Bekasi',
+                sellerName: 'Hendra Mobil Bekas',
+                sellerRole: 'pedagang',
+                package: 'boost',
+                priority: 1, // Sorotan Pedagang
+                status: 'active',
+                phone: '6285611223344',
+                desc: 'Interior bersih wangi, kaki-kaki senyap, AC dingin sampai baris ketiga. Kredit TDP ringan atau tukar tambah dipersilakan.',
+                photos: createPlaceholderSet('Xpander Ultimate', 'b45309')
+            },
+            {
+                id: 'car-4',
+                title: 'Toyota Avanza 1.5 G CVT 2023 Istimewa',
+                brand: 'Toyota',
+                model: 'Avanza G',
+                year: 2023,
+                price: 232000000,
+                km: 19000,
+                trans: 'AT',
+                fuel: 'Bensin',
+                color: 'Silver Metalik',
+                location: 'Bandung',
+                sellerName: 'Rizal Oto',
+                sellerRole: 'pedagang',
+                package: 'boost',
+                priority: 1,
+                status: 'active',
+                phone: '6281344556677',
+                desc: 'Pemakaian pribadi dalam kota Bandung. Mesin kering halus, surat lengkap BPKB/STNK/Faktur siap balik nama.',
+                photos: createPlaceholderSet('Toyota Avanza 2023', '334155')
+            },
+            {
+                id: 'car-5',
+                title: 'Suzuki Ertiga Hybrid GX MT 2022 Hemat BBM',
+                brand: 'Suzuki',
+                model: 'Ertiga Hybrid',
+                year: 2022,
+                price: 210000000,
+                km: 28000,
+                trans: 'MT',
+                fuel: 'Hybrid',
+                color: 'Putih',
+                location: 'Surabaya',
+                sellerName: 'Cak Budi Auto',
+                sellerRole: 'pedagang',
+                package: 'regular',
+                priority: 0,
+                status: 'active',
+                phone: '6287788990011',
+                desc: 'Transmisi manual responsif, konsumsi BBM sangat irit berkat teknologi Smart Hybrid. Pajak hidup, siap cek ke bengkel resmi.',
+                photos: createPlaceholderSet('Ertiga Hybrid 2022', '047857')
+            },
+            {
+                id: 'car-6',
+                title: 'Hyundai Stargazer Prime Captain Seat 2023',
+                brand: 'Hyundai',
+                model: 'Stargazer Prime',
+                year: 2023,
+                price: 279000000,
+                km: 12000,
+                trans: 'AT',
+                fuel: 'Bensin',
+                color: 'Hitam',
+                location: 'Jakarta',
+                sellerName: 'Bintang Mobilindo',
+                sellerRole: 'dealer',
+                package: 'regular',
+                priority: 0,
+                status: 'active',
+                phone: '6281211122233',
+                desc: 'Varian tertinggi Prime, sudah captain seat dan fitur Hyundai SmartSense. Kondisi nyaris baru, masih garansi resmi Hyundai.',
+                photos: createPlaceholderSet('Hyundai Stargazer', '4338ca')
+            }
+        ];
+
+        // Load from localStorage
+        let cars = JSON.parse(localStorage.getItem('otopasar_cars')) || initialCars;
+        let currentUser = JSON.parse(localStorage.getItem('otopasar_user')) || null;
+        let myPendingAds = JSON.parse(localStorage.getItem('otopasar_my_ads')) || [];
+
+        let activeTransmissionFilter = '';
+        let currentDetailCar = null;
+        let currentDetailPhotoIndex = 0;
+        let uploadedPhotos = []; // Array of dataURL or placeholder URLs
+        let draftAd = null;
+
+        // ==========================================
+        // 2. INITIALIZATION & UI HELPERS
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateAuthUI();
+            renderPhotoPreviewGrid();
+            applyFilters();
+        });
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-emerald-600' : type === 'warning' ? 'bg-amber-600' : 'bg-red-600';
+            const icon = type === 'success' ? 'fa-check-circle' : type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-exclamation';
+            
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-4 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function copyText(text) {
+            const input = document.createElement('input');
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            showToast('Nomor rekening berhasil disalin!');
+        }
+
+        // ==========================================
+        // 3. AUTHENTICATION & ROLE MANAGEMENT
+        // ==========================================
+        function openAuthModal() {
+            openModal('auth-modal');
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('auth-name').value.trim();
+            const email = document.getElementById('auth-email').value.trim();
+            const role = document.querySelector('input[name="auth-role"]:checked').value;
+
+            currentUser = { name, email, role };
+            localStorage.setItem('otopasar_user', JSON.stringify(currentUser));
+            closeModal('auth-modal');
+            updateAuthUI();
+
+            const roleLabel = role === 'customer' ? 'Pencari / Customer' : role === 'pedagang' ? 'Pedagang' : 'Dealer';
+            showToast(`Selamat datang, ${name}! Masuk sebagai ${roleLabel}.`);
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('otopasar_user');
+            updateAuthUI();
+            showToast('Anda telah keluar dari akun.', 'warning');
+        }
+
+        function updateAuthUI() {
+            const authArea = document.getElementById('auth-area');
+            const btnMyAds = document.getElementById('btn-my-ads');
+            const badge = document.getElementById('my-ads-badge');
+
+            if (currentUser) {
+                const roleBadge = currentUser.role === 'dealer' ? 'Dealer' : currentUser.role === 'pedagang' ? 'Pedagang' : 'Customer';
+                authArea.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <div class="hidden md:block text-right leading-tight">
+                            <div class="text-xs font-bold text-slate-900">${currentUser.name}</div>
+                            <div class="text-[10px] font-semibold text-brand-blue uppercase">${roleBadge}</div>
+                        </div>
+                        <button onclick="logout()" title="Keluar" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 flex items-center justify-center transition">
+                            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                if (currentUser.role !== 'customer') {
+                    btnMyAds.classList.remove('hidden');
+                    btnMyAds.classList.add('flex');
+                    if (myPendingAds.length > 0) {
+                        badge.textContent = myPendingAds.length;
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.classList.add('hidden');
+                    }
+                } else {
+                    btnMyAds.classList.add('hidden');
+                }
+            } else {
+                authArea.innerHTML = `
+                    <button onclick="openAuthModal()" class="px-3.5 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-100 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-regular fa-circle-user text-lg text-brand-blue"></i>
+                        <span class="hidden md:inline">Masuk / Daftar</span>
+                    </button>
+                `;
+                btnMyAds.classList.add('hidden');
+            }
+        }
+
+        function handlePostAdClick() {
+            if (!currentUser) {
+                showToast('Silakan daftar/masuk sebagai Pedagang atau Dealer terlebih dahulu.', 'warning');
+                openAuthModal();
+                return;
+            }
+            if (currentUser.role === 'customer') {
+                showToast('Akun Customer tidak dapat memasang iklan. Silakan daftar ulang sebagai Pedagang atau Dealer.', 'error');
+                openAuthModal();
+                return;
+            }
+            openModal('post-ad-modal');
+        }
+
+        // ==========================================
+        // 4. FILTERING, SORTING & RENDERING CARS
+        // ==========================================
+        function setTransmissionFilter(val) {
+            activeTransmissionFilter = val;
+            document.querySelectorAll('.trans-btn').forEach(btn => {
+                if (btn.dataset.trans === val) {
+                    btn.className = 'trans-btn py-2 text-xs font-semibold rounded-lg border border-brand-blue bg-blue-50 text-brand-blue transition';
+                } else {
+                    btn.className = 'trans-btn py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+                }
+            });
+            applyFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById('quick-search').value = '';
+            document.getElementById('filter-brand').value = '';
+            document.getElementById('filter-seller').value = '';
+            document.getElementById('filter-year-min').value = '';
+            document.getElementById('filter-year-max').value = '';
+            document.getElementById('filter-price-max').value = '';
+            document.getElementById('filter-location').value = '';
+            setTransmissionFilter('');
+        }
+
+        function applyFilters() {
+            const q = document.getElementById('quick-search').value.toLowerCase().trim();
+            const brand = document.getElementById('filter-brand').value;
+            const seller = document.getElementById('filter-seller').value;
+            const yearMin = parseInt(document.getElementById('filter-year-min').value) || 0;
+            const yearMax = parseInt(document.getElementById('filter-year-max').value) || 9999;
+            const priceMax = parseInt(document.getElementById('filter-price-max').value) || Infinity;
+            const location = document.getElementById('filter-location').value;
+
+            let filtered = cars.filter(car => {
+                if (car.status !== 'active') return false;
+                if (q && !(`${car.title} ${car.brand} ${car.model} ${car.location}`.toLowerCase().includes(q))) return false;
+                if (brand && car.brand !== brand) return false;
+                if (seller && car.sellerRole !== seller) return false;
+                if (activeTransmissionFilter && car.trans !== activeTransmissionFilter) return false;
+                if (car.year < yearMin || car.year > yearMax) return false;
+                if (car.price > priceMax) return false;
+                if (location && car.location !== location) return false;
+                return true;
+            });
+
+            // Automatic Sorting: Priority DESC (2 Top Dealer > 1 Sorotan > 0 Regular)
+            filtered.sort((a, b) => b.priority - a.priority);
+
+            renderCarsGrid(filtered);
+        }
+
+        function renderCarsGrid(list) {
+            const grid = document.getElementById('cars-grid');
+            const emptyState = document.getElementById('empty-state');
+            document.getElementById('result-count').textContent = list.length;
+            document.getElementById('stat-total-cars').textContent = cars.filter(c => c.status === 'active').length;
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = list.map(car => {
+                let badgeHTML = '';
+                let cardBorder = 'border-slate-200';
+                if (car.priority === 2) {
+                    badgeHTML = `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-brand-orange text-white text-[10px] font-extrabold uppercase tracking-wider shadow-md flex items-center gap-1"><i class="fa-solid fa-crown"></i> TOP DEALER</span>`;
+                    cardBorder = 'border-orange-300 ring-1 ring-orange-200';
+                } else if (car.priority === 1) {
+                    badgeHTML = `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 text-[10px] font-extrabold uppercase tracking-wider shadow-md flex items-center gap-1"><i class="fa-solid fa-bolt"></i> SOROTAN PEDAGANG</span>`;
+                    cardBorder = 'border-amber-300';
+                }
+
+                const sellerTag = car.sellerRole === 'dealer' ? 'Dealer' : 'Pedagang';
+
+                return `
+                <article onclick="openDetailModal('${car.id}')" class="bg-white rounded-2xl border ${cardBorder} overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer flex flex-col group">
+                    <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                        <img src="${car.photos[0]}" alt="${car.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        ${badgeHTML}
+                        <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-semibold">
+                            <i class="fa-regular fa-images mr-1"></i>${car.photos.length}
+                        </span>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-lg font-extrabold text-brand-orange mb-1">${formatRupiah(car.price)}</div>
+                            <h3 class="font-bold text-slate-900 text-sm line-clamp-2 mb-2 group-hover:text-brand-blue transition">${car.title}</h3>
+                            <div class="flex flex-wrap gap-1.5 text-[11px] text-slate-600 mb-3">
+                                <span class="px-2 py-0.5 bg-slate-100 rounded-md font-medium">${car.year}</span>
+                                <span class="px-2 py-0.5 bg-slate-100 rounded-md font-medium">${car.km.toLocaleString('id-ID')} km</span>
+                                <span class="px-2 py-0.5 bg-slate-100 rounded-md font-medium">${car.trans}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-500">
+                            <span class="truncate"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${car.location}</span>
+                            <span class="font-semibold text-brand-blue bg-blue-50 px-2 py-0.5 rounded-md">${sellerTag}</span>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. DETAIL MODAL & GALERI 8 FOTO
+        // ==========================================
+        function openDetailModal(carId) {
+            currentDetailCar = cars.find(c => c.id === carId);
+            if (!currentDetailCar) return;
+            currentDetailPhotoIndex = 0;
+
+            document.getElementById('detail-title').textContent = currentDetailCar.title;
+            document.getElementById('detail-price').textContent = formatRupiah(currentDetailCar.price);
+            document.getElementById('detail-location').textContent = currentDetailCar.location;
+            document.getElementById('detail-year-top').textContent = `Tahun ${currentDetailCar.year}`;
+            document.getElementById('detail-brand-model').textContent = `${currentDetailCar.brand} ${currentDetailCar.model}`;
+            document.getElementById('detail-km').textContent = `${currentDetailCar.km.toLocaleString('id-ID')} km`;
+            document.getElementById('detail-trans').textContent = currentDetailCar.trans === 'AT' ? 'Automatic' : 'Manual';
+            document.getElementById('detail-fuel').textContent = currentDetailCar.fuel;
+            document.getElementById('detail-color').textContent = currentDetailCar.color;
+            document.getElementById('detail-desc').textContent = currentDetailCar.desc;
+            document.getElementById('detail-seller-name').textContent = currentDetailCar.sellerName;
+            document.getElementById('detail-seller-role').textContent = currentDetailCar.sellerRole === 'dealer' ? 'Dealer Resmi / Showroom' : 'Pedagang Mobil Bekas';
+
+            const badge = document.getElementById('detail-badge');
+            if (currentDetailCar.priority === 2) {
+                badge.textContent = 'TOP DEALER';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-brand-orange text-white';
+            } else if (currentDetailCar.priority === 1) {
+                badge.textContent = 'SOROTAN';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-amber-400 text-slate-900';
+            } else {
+                badge.className = 'hidden';
+            }
+
+            const waMsg = encodeURIComponent(`Halo ${currentDetailCar.sellerName}, saya tertarik dengan iklan mobil "${currentDetailCar.title}" (${formatRupiah(currentDetailCar.price)}) di GarasiKita.id.`);
+            document.getElementById('detail-wa-link').href = `https://wa.me/${currentDetailCar.phone}?text=${waMsg}`;
+
+            updateDetailGallery();
+            openModal('detail-modal');
+        }
+
+        function updateDetailGallery() {
+            const photos = currentDetailCar.photos;
+            document.getElementById('detail-main-img').src = photos[currentDetailPhotoIndex];
+            document.getElementById('detail-photo-counter').textContent = `${currentDetailPhotoIndex + 1} / ${photos.length}`;
+
+            const thumbs = document.getElementById('detail-thumbnails');
+            thumbs.innerHTML = photos.map((url, idx) => `
+                <button onclick="selectDetailPhoto(${idx})" class="aspect-[4/3] rounded-lg overflow-hidden border-2 transition ${idx === currentDetailPhotoIndex ? 'border-brand-orange ring-2 ring-orange-200' : 'border-transparent opacity-60 hover:opacity-100'}">
+                    <img src="${url}" class="w-full h-full object-cover">
+                </button>
+            `).join('');
+        }
+
+        function selectDetailPhoto(idx) {
+            currentDetailPhotoIndex = idx;
+            updateDetailGallery();
+        }
+
+        function changeDetailPhoto(step) {
+            const len = currentDetailCar.photos.length;
+            currentDetailPhotoIndex = (currentDetailPhotoIndex + step + len) % len;
+            updateDetailGallery();
+        }
+
+        // ==========================================
+        // 6. UPLOAD 8 FOTO & FORM PASANG IKLAN
+        // ==========================================
+        function renderPhotoPreviewGrid() {
+            const grid = document.getElementById('photo-preview-grid');
+            let html = '';
+            for (let i = 0; i < 8; i++) {
+                if (uploadedPhotos[i]) {
+                    html += `
+                    <div class="relative aspect-[4/3] rounded-xl overflow-hidden border border-slate-200 group">
+                        <img src="${uploadedPhotos[i]}" class="w-full h-full object-cover">
+                        ${i === 0 ? '<span class="absolute bottom-1 left-1 bg-brand-blue text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Utama</span>' : ''}
+                        <button type="button" onclick="removeUploadedPhoto(${i})" class="absolute top-1 right-1 w-6 h-6 bg-red-600 text-white rounded-full text-xs flex items-center justify-center shadow hover:bg-red-700">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>`;
+                } else {
+                    html += `
+                    <div class="aspect-[4/3] rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center text-slate-400">
+                        <i class="fa-regular fa-image text-lg mb-0.5"></i>
+                        <span class="text-[10px]">Foto ${i+1}</span>
+                    </div>`;
+                }
+            }
+            grid.innerHTML = html;
+        }
+
+        function handlePhotoUpload(e) {
+            const files = Array.from(e.target.files);
+            const remaining = 8 - uploadedPhotos.length;
+            if (remaining <= 0) {
+                showToast('Maksimal 8 foto per iklan.', 'warning');
+                return;
+            }
+            const toProcess = files.slice(0, remaining);
+            toProcess.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    uploadedPhotos.push(ev.target.result);
+                    renderPhotoPreviewGrid();
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+        }
+
+        function simulatePhotos() {
+            const title = document.getElementById('ad-title').value || 'Mobil Pilihan';
+            uploadedPhotos = createPlaceholderSet(title.substring(0, 15), '1e3a8a');
+            renderPhotoPreviewGrid();
+            showToast('8 foto simulasi berhasil ditambahkan!');
+        }
+
+        function removeUploadedPhoto(idx) {
+            uploadedPhotos.splice(idx, 1);
+            renderPhotoPreviewGrid();
+        }
+
+        function handleGoToPayment(e) {
+            e.preventDefault();
+            if (uploadedPhotos.length === 0) {
+                showToast('Minimal unggah 1 foto (atau klik "Simulasi 8 Foto").', 'warning');
+                return;
+            }
+
+            const pkg = document.querySelector('input[name="ad-package"]:checked').value;
+            const pkgInfo = {
+                regular: { name: 'Reguler (30 Hari)', price: 50000, priority: 0 },
+                boost: { name: 'Sorotan Pedagang (30 Hari)', price: 150000, priority: 1 },
+                top: { name: 'Top Dealer Spotlight (30 Hari)', price: 350000, priority: 2 }
+            }[pkg];
+
+            draftAd = {
+                id: 'ad-' + Date.now(),
+                title: document.getElementById('ad-title').value.trim(),
+                brand: document.getElementById('ad-brand').value,
+                model: document.getElementById('ad-model').value.trim(),
+                year: parseInt(document.getElementById('ad-year').value),
+                price: parseInt(document.getElementById('ad-price').value),
+                km: parseInt(document.getElementById('ad-km').value),
+                trans: document.getElementById('ad-trans').value,
+                fuel: document.getElementById('ad-fuel').value,
+                color: document.getElementById('ad-color').value.trim(),
+                location: document.getElementById('ad-location').value,
+                desc: document.getElementById('ad-desc').value.trim(),
+                sellerName: currentUser.name,
+                sellerRole: currentUser.role,
+                package: pkg,
+                packageName: pkgInfo.name,
+                packagePrice: pkgInfo.price,
+                priority: pkgInfo.priority,
+                photos: [...uploadedPhotos],
+                status: 'Menunggu Verifikasi Admin',
+                createdAt: new Date().toLocaleDateString('id-ID')
+            };
+
+            document.getElementById('pay-ad-title').textContent = draftAd.title;
+            document.getElementById('pay-package-name').textContent = draftAd.packageName;
+            document.getElementById('pay-amount').textContent = formatRupiah(draftAd.packagePrice);
+
+            closeModal('post-ad-modal');
+            openModal('payment-modal');
+        }
+
+        function confirmPayment() {
+            if (!draftAd) return;
+            myPendingAds.unshift(draftAd);
+            localStorage.setItem('otopasar_my_ads', JSON.stringify(myPendingAds));
+
+            // Reset form
+            document.getElementById('post-ad-form').reset();
+            uploadedPhotos = [];
+            renderPhotoPreviewGrid();
+            draftAd = null;
+
+            closeModal('payment-modal');
+            updateAuthUI();
+            showToast('Pembayaran diterima! Iklan Anda berstatus "Menunggu Verifikasi Admin".', 'success');
+        }
+
+        // ==========================================
+        // 7. MODAL IKLAN SAYA
+        // ==========================================
+        function openMyAdsModal() {
+            const container = document.getElementById('my-ads-list');
+            if (myPendingAds.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">Belum ada iklan yang Anda pasang.</div>`;
+            } else {
+                container.innerHTML = myPendingAds.map(ad => `
+                    <div class="flex gap-3 p-3 border border-slate-200 rounded-xl bg-slate-50">
+                        <img src="${ad.photos[0]}" class="w-24 h-20 object-cover rounded-lg flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-bold text-sm text-slate-900 truncate">${ad.title}</h4>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold flex-shrink-0">${ad.status}</span>
+                            </div>
+                            <div class="text-sm font-extrabold text-brand-orange">${formatRupiah(ad.price)}</div>
+                            <div class="text-xs text-slate-500 mt-1">
+                                Paket: <strong>${ad.packageName}</strong> (${formatRupiah(ad.packagePrice)}) • ${ad.photos.length} Foto
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            openModal('my-ads-modal');
+        }
+    </script>
+</body>
+</html>
